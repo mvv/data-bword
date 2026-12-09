@@ -7,7 +7,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: ${{ matrix.container }}
     name: Build with GHC ${{ matrix.ghc }} (${{ matrix.arch }})
     strategy:
       matrix:
@@ -15,27 +14,36 @@ jobs:
         arch: [i386, x86_64]
         include:
           - arch: i386
-            container: i386/debian:11
+            ghcup_arch: i386
           - arch: x86_64
-            container: ""
+            ghcup_arch: ""
     steps:
-      - name: Setup build dependencies
+      - name: Setup multiarch
         if: matrix.arch == 'i386'
         run: |
-          echo "nameserver 1.1.1.1" >/etc/resolv.conf
-          cat /etc/resolv.conf
           export DEBIAN_FRONTEND=noninteractive
+          dpkg --add-architecture i386
           apt-get update
           apt-get install -y --no-install-recommends \
-            ca-certificates git gcc libc6-dev libgmp-dev libncurses-dev
+            ca-certificates git gcc-multilib \
+            libc6-dev:i386 libgmp-dev:i386 libncurses-dev:i386
       - name: Checkout
         uses: actions/checkout@v7
       - name: Setup Haskell
         uses: haskell-actions/setup@v2
         with:
           ghc-version: ${{ matrix.ghc }}
+        env:
+          GHCUP_ARCH: ${{ matrix.ghcup_arch }}
       - name: Build and Test
+        if: matrix.arch == 'x86_64'
         shell: bash
         run: |
           cabal v2-build all --enable-tests
           cabal v2-test
+      - name: Build and Test (multiarch)
+        if: matrix.arch == 'i386'
+        shell: bash
+        run: |
+          linux32 cabal v2-build all --enable-tests --ghc-options="-optc-m32 -opta-m32 -optl-m32"
+          linux32 cabal v2-test
