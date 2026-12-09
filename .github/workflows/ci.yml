@@ -15,14 +15,13 @@ jobs:
         arch: [i386, x86_64]
         include:
           - arch: i386
-            container: i386/debian:stable
+            container: i386/debian:11
           - arch: x86_64
             container: ""
     steps:
       - name: Setup build dependencies
         if: matrix.arch == 'i386'
         run: |
-          echo "nameserver 1.1.1.1" >/etc/resolv.conf
           apt-get update
           apt-get install -y --no-install-recommends \
             build-essential ca-certificates git \
