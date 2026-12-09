@@ -7,19 +7,31 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    name: Build with GHC ${{ matrix.ghc }}
+    name: Build with GHC ${{ matrix.ghc }} (${{ matrix.arch }})
     strategy:
       matrix:
-        ghc: ['8.0.2', '8.2.2', '8.4.4', '8.6.5', '8.8.4', '8.10.7', '9.0.2', '9.2.7', '9.4.5', '9.6.1']
+        ghc: ['8.0.2', '8.2.2', '8.4.4', '8.6.5', '8.8.4', '8.10.7', '9.0.2', '9.2.8', '9.4.8', '9.6.7', '9.8.4', '9.10.3', '9.12.4', '9.14.2']
+        include:
+          - arch: i386
+            container: i386/debian:stable
+          - arch: x86_64
+            container: ""
     steps:
-    - name: Checkout
-      uses: actions/checkout@v3
-    - name: Setup Haskell
-      uses: haskell/actions/setup@v2.4.0
-      with:
-        ghc-version: ${{ matrix.ghc }}
-    - name: Build and Test
-      shell: bash
-      run: |
-        cabal v2-build all --enable-tests
-        cabal v2-test
+      - name: Setup build dependencies
+        if: matrix.arch == 'i386'
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential ca-certificates git \
+            libm-dev libgmp-dev libncurses-dev libtinfo-dev
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Haskell
+        uses: haskell-actions/setup@v2
+        with:
+          ghc-version: ${{ matrix.ghc }}
+      - name: Build and Test
+        shell: bash
+        run: |
+          cabal v2-build all --enable-tests
+          cabal v2-test
