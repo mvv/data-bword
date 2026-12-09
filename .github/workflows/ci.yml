@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     container: ${{ matrix.container }}
     name: Build with GHC ${{ matrix.ghc }} (${{ matrix.arch }})
     strategy:
@@ -15,18 +15,19 @@ jobs:
         arch: [i386, x86_64]
         include:
           - arch: i386
-            os: ubuntu-22.04
-            container: i386/debian:stable
+            container: i386/debian:11
           - arch: x86_64
-            os: ubuntu-latest
             container: ""
     steps:
       - name: Setup build dependencies
         if: matrix.arch == 'i386'
         run: |
+          echo "nameserver 1.1.1.1" >/etc/resolv.conf
+          cat /etc/resolv.conf
+          export DEBIAN_FRONTEND=noninteractive
           apt-get update
           apt-get install -y --no-install-recommends \
-            build-essential ca-certificates git libgmp-dev libncurses-dev
+            ca-certificates git gcc libc6-dev libgmp-dev libncurses-dev
       - name: Checkout
         uses: actions/checkout@v7
       - name: Setup Haskell
