@@ -15,7 +15,8 @@ jobs:
         arch: [i386, x86_64]
         include:
           - arch: i386
-            container: i386/debian:11
+            os: ubuntu-22.04
+            container: i386/debian:stable
           - arch: x86_64
             container: ""
     steps:
