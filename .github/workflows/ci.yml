@@ -22,9 +22,9 @@ jobs:
         if: matrix.arch == 'i386'
         run: |
           export DEBIAN_FRONTEND=noninteractive
-          dpkg --add-architecture i386
-          apt-get update
-          apt-get install -y --no-install-recommends \
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
             ca-certificates git gcc-multilib \
             libc6-dev:i386 libgmp-dev:i386 libncurses-dev:i386
       - name: Checkout
