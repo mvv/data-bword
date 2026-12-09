@@ -26,8 +26,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
-            build-essential ca-certificates git \
-            libm-dev libgmp-dev libncurses-dev libtinfo-dev
+            build-essential ca-certificates git libgmp-dev libncurses-dev
       - name: Checkout
         uses: actions/checkout@v7
       - name: Setup Haskell
