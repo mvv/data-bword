@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: ${{ matrix.container }}
-      options: --network host
+      options: --dns 1.1.1.1 --dns 8.8.8.8
     name: Build with GHC ${{ matrix.ghc }} (${{ matrix.arch }})
     strategy:
       matrix:
