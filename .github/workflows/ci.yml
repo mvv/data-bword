@@ -7,7 +7,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: ${{ matrix.container }}
+    container:
+      image: ${{ matrix.container }}
+      options: --network host
     name: Build with GHC ${{ matrix.ghc }} (${{ matrix.arch }})
     strategy:
       matrix:
