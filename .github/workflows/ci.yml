@@ -7,9 +7,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: ${{ matrix.container }}
-      options: --dns 1.1.1.1 --dns 8.8.8.8
+    container: ${{ matrix.container }}
     name: Build with GHC ${{ matrix.ghc }} (${{ matrix.arch }})
     strategy:
       matrix:
@@ -24,6 +22,7 @@ jobs:
       - name: Setup build dependencies
         if: matrix.arch == 'i386'
         run: |
+          echo "nameserver 1.1.1.1" >/etc/resolv.conf
           apt-get update
           apt-get install -y --no-install-recommends \
             build-essential ca-certificates git \
