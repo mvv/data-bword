@@ -12,38 +12,40 @@ jobs:
       matrix:
         ghc: ['8.0.2', '8.2.2', '8.4.4', '8.6.5', '8.8.4', '8.10.7', '9.0.2', '9.2.8', '9.4.8', '9.6.7', '9.8.4', '9.10.3', '9.12.4', '9.14.2']
         arch: [i386, x86_64]
-        include:
-          - arch: i386
-            ghcup_arch: i386
-          - arch: x86_64
-            ghcup_arch: ""
     steps:
-      - name: Setup multiarch
-        if: matrix.arch == 'i386'
-        run: |
-          export DEBIAN_FRONTEND=noninteractive
-          sudo dpkg --add-architecture i386
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            ca-certificates git gcc-multilib \
-            libc6-dev:i386 libgmp-dev:i386 libncurses-dev:i386
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Setup Haskell
+      - name: Setup Haskell (native)
+        if: matrix.arch == 'x86_64'
         uses: haskell-actions/setup@v2
         with:
           ghc-version: ${{ matrix.ghc }}
-        env:
-          GHCUP_ARCH: ${{ matrix.ghcup_arch }}
-      - name: Build and Test
+      - name: Setup Haskell (32-bit)
+        if: matrix.arch == 'i386'
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc-multilib \
+            libc6-dev:i386 \
+            libgmp-dev:i386 \
+            libncurses-dev:i386 \
+            libtinfo-dev:i386
+          curl --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org | \
+            BOOTSTRAP_HASKELL_NONINTERACTIVE=1 \
+            BOOTSTRAP_HASKELL_INSTALL_NO_STACK=1 \
+            BOOTSTRAP_HASKELL_GHC_VERSION="${{ matrix.ghc }}" \
+            linux32 sh
+      - name: Build and Test (native)
         if: matrix.arch == 'x86_64'
         shell: bash
         run: |
           cabal v2-build all --enable-tests
           cabal v2-test
-      - name: Build and Test (multiarch)
+      - name: Build and Test (32-bit)
         if: matrix.arch == 'i386'
         shell: bash
         run: |
-          linux32 cabal v2-build all --enable-tests --ghc-options="-optc-m32 -opta-m32 -optl-m32"
+          source ~/.ghcup/env
+          linux32 cabal v2-build all --enable-tests
           linux32 cabal v2-test
