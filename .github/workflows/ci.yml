@@ -34,14 +34,14 @@ jobs:
           mkdir fake-home
           curl -o fake-home/libtinfo5.deb https://archive.ubuntu.com/ubuntu/pool/universe/n/ncurses/libtinfo5_6.3-2ubuntu0.4_i386.deb
           sudo dpkg -i fake-home/libtinfo5.deb
-          curl --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org | \
-            linux32 env \
-              HOME=$PWD/fake-home \
-              BOOTSTRAP_HASKELL_NONINTERACTIVE=1 \
-              BOOTSTRAP_HASKELL_VERBOSE=1 \
-              BOOTSTRAP_HASKELL_INSTALL_NO_STACK=1 \
-              BOOTSTRAP_HASKELL_GHC_VERSION="${{ matrix.ghc }}" \
-              sh
+          curl --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org -o fake-home/install-ghcup.sh 
+          linux32 env \
+            GHCUP_INSTALL_BASE_PREFIX=$PWD/fake-home \
+            BOOTSTRAP_HASKELL_NONINTERACTIVE=1 \
+            BOOTSTRAP_HASKELL_VERBOSE=1 \
+            BOOTSTRAP_HASKELL_INSTALL_NO_STACK=1 \
+            BOOTSTRAP_HASKELL_GHC_VERSION="${{ matrix.ghc }}" \
+            sh fake-home/install-ghcup.sh
       - name: Build and Test (native)
         if: matrix.arch == 'x86_64'
         shell: bash
