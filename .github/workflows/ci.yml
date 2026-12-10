@@ -23,7 +23,9 @@ jobs:
       - name: Setup Haskell (32-bit)
         if: matrix.arch == 'i386'
         run: |
+          ls /etc/apt/sources.list.d/
           sudo dpkg --add-architecture i386
+          cat /var/lib/dpkg/arch
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             make:i386 \
