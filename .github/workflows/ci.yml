@@ -32,10 +32,12 @@ jobs:
             libncurses-dev:i386 \
             libtinfo-dev:i386
           curl --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org | \
-            BOOTSTRAP_HASKELL_NONINTERACTIVE=1 \
-            BOOTSTRAP_HASKELL_INSTALL_NO_STACK=1 \
-            BOOTSTRAP_HASKELL_GHC_VERSION="${{ matrix.ghc }}" \
-            sudo linux32 sh
+            sudo linux32 env \
+              BOOTSTRAP_HASKELL_NONINTERACTIVE=1 \
+              BOOTSTRAP_HASKELL_VERBOSE=1 \
+              BOOTSTRAP_HASKELL_INSTALL_NO_STACK=1 \
+              BOOTSTRAP_HASKELL_GHC_VERSION="${{ matrix.ghc }}" \
+              sh
       - name: Build and Test (native)
         if: matrix.arch == 'x86_64'
         shell: bash
