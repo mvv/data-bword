@@ -35,7 +35,7 @@ jobs:
             BOOTSTRAP_HASKELL_NONINTERACTIVE=1 \
             BOOTSTRAP_HASKELL_INSTALL_NO_STACK=1 \
             BOOTSTRAP_HASKELL_GHC_VERSION="${{ matrix.ghc }}" \
-            linux32 sh
+            sudo linux32 sh
       - name: Build and Test (native)
         if: matrix.arch == 'x86_64'
         shell: bash
@@ -47,5 +47,6 @@ jobs:
         shell: bash
         run: |
           source ~/.ghcup/env
+          linux32 cabal v2-update
           linux32 cabal v2-build all --enable-tests
           linux32 cabal v2-test
