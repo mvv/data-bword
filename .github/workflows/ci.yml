@@ -24,15 +24,20 @@ jobs:
         if: matrix.arch == 'i386'
         run: |
           sudo dpkg --add-architecture i386
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            gcc-multilib \
-            libc6-dev:i386 \
-            libgmp-dev:i386 \
-            libncurses-dev:i386 \
-            libtinfo-dev:i386
+          sudo apt-get update -y
+          sudo env DEBIAN_FRONTEND=noninteractive \
+            apt-get install -y --no-install-recommends \
+              make:i386 \
+              gcc:i386 \
+              libc6-dev:i386 \
+              libgmp-dev:i386 \
+              libncurses-dev:i386
+          mkdir fake-home
+          curl -o fake-home/libtinfo5.deb https://archive.ubuntu.com/ubuntu/pool/universe/n/ncurses/libtinfo5_6.3-2ubuntu0.4_i386.deb
+          sudo dpkg -i fake-home/libtinfo5.deb
           curl --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org | \
-            sudo linux32 env \
+            linux32 env \
+              HOME=$PWD/fake-home \
               BOOTSTRAP_HASKELL_NONINTERACTIVE=1 \
               BOOTSTRAP_HASKELL_VERBOSE=1 \
               BOOTSTRAP_HASKELL_INSTALL_NO_STACK=1 \
@@ -48,7 +53,6 @@ jobs:
         if: matrix.arch == 'i386'
         shell: bash
         run: |
-          source ~/.ghcup/env
-          linux32 cabal v2-update
+          source fake-home/.ghcup/env
           linux32 cabal v2-build all --enable-tests
           linux32 cabal v2-test
