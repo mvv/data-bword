@@ -25,9 +25,6 @@ import Data.Bits (FiniteBits(..))
 #endif
 #if __GLASGOW_HASKELL__ >= 705
 import GHC.Prim (plusWord2#, timesWord2#)
-# if __GLASGOW_HASKELL__ >= 904
-import GHC.Prim (word64ToWord#, wordToWord64#)
-# endif
 # if WORD_SIZE_IN_BITS == 32
 #  if __GLASGOW_HASKELL__ >= 902
 import GHC.Prim (word32ToWord#, wordToWord32#)
@@ -35,6 +32,9 @@ import GHC.Prim (word32ToWord#, wordToWord32#)
 import GHC.Word (Word32(..))
 # endif
 # if WORD_SIZE_IN_BITS == 64
+#  if __GLASGOW_HASKELL__ >= 904
+import GHC.Prim (word64ToWord#, wordToWord64#)
+#  endif
 import GHC.Word (Word64(..))
 # endif
 #endif
