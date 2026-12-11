@@ -63,6 +63,5 @@ jobs:
         shell: bash
         run: |
           source fake-home/.ghcup/env
-          linux32 cabal v2-update
           linux32 cabal v2-build all --enable-tests
           linux32 cabal v2-test
