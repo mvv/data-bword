@@ -7,19 +7,62 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    name: Build with GHC ${{ matrix.ghc }}
+    name: Build with GHC ${{ matrix.ghc }} (${{ matrix.arch }})
     strategy:
       matrix:
-        ghc: ['8.0.2', '8.2.2', '8.4.4', '8.6.5', '8.8.4', '8.10.7', '9.0.2', '9.2.7', '9.4.5', '9.6.1']
+        ghc: ['8.0.2', '8.2.2', '8.4.4', '8.6.5', '8.8.4', '8.10.7', '9.0.2', '9.2.8', '9.4.8', '9.6.7', '9.8.4', '9.10.3', '9.12.4', '9.14.2']
+        arch: [i386, x86_64]
     steps:
-    - name: Checkout
-      uses: actions/checkout@v3
-    - name: Setup Haskell
-      uses: haskell/actions/setup@v2.4.0
-      with:
-        ghc-version: ${{ matrix.ghc }}
-    - name: Build and Test
-      shell: bash
-      run: |
-        cabal v2-build all --enable-tests
-        cabal v2-test
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Haskell (native)
+        if: matrix.arch == 'x86_64'
+        uses: haskell-actions/setup@v2
+        with:
+          ghc-version: ${{ matrix.ghc }}
+      - name: Setup Haskell (32-bit)
+        if: matrix.arch == 'i386'
+        run: |
+          sudo dpkg --add-architecture i386
+          cat /var/lib/dpkg/arch
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            make \
+            gcc-multilib \
+            g++-multilib \
+            libc6-dev:i386 \
+            libgmp-dev:i386 \
+            libncurses-dev:i386
+          mkdir fake-home
+          curl -o fake-home/libtinfo5.deb https://archive.ubuntu.com/ubuntu/pool/universe/n/ncurses/libtinfo5_6.3-2ubuntu0.4_i386.deb
+          sudo dpkg -i fake-home/libtinfo5.deb
+          echo -ne '#!/bin/sh\nexec gcc -m32 "$@"' >fake-home/gcc32
+          echo -ne '#!/bin/sh\nexec g++ -m32 "$@"' >fake-home/g++32
+          echo -ne '#!/bin/sh\nexec ld -melf_i386 "$@"' >fake-home/ld32
+          chmod a+x fake-home/{gcc,g++,ld}32
+          curl -o fake-home/install-ghcup.sh --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org
+          linux32 env \
+            GHCUP_INSTALL_BASE_PREFIX=$PWD/fake-home \
+            BOOTSTRAP_HASKELL_NONINTERACTIVE=1 \
+            BOOTSTRAP_HASKELL_VERBOSE=1 \
+            BOOTSTRAP_HASKELL_INSTALL_NO_STACK=1 \
+            BOOTSTRAP_HASKELL_GHC_VERSION="${{ matrix.ghc }}" \
+            CC=$PWD/fake-home/gcc32 \
+            CXX=$PWD/fake-home/g++32 \
+            LD=$PWD/fake-home/ld32 \
+            sh fake-home/install-ghcup.sh
+          ln -s $PWD/fake-home/ld32 fake-home/.ghcup/bin/ld.gold
+      - name: Build and Test (native)
+        if: matrix.arch == 'x86_64'
+        shell: bash
+        run: |
+          cabal v2-build all --enable-tests
+          cabal v2-test
+      - name: Build and Test (32-bit)
+        if: matrix.arch == 'i386'
+        shell: bash
+        run: |
+          source fake-home/.ghcup/env
+          linux32 cabal v2-update
+          linux32 cabal v2-build all --enable-tests
+          linux32 cabal v2-test
