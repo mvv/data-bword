@@ -37,7 +37,9 @@ jobs:
           mkdir fake-home
           curl -o fake-home/libtinfo5.deb https://archive.ubuntu.com/ubuntu/pool/universe/n/ncurses/libtinfo5_6.3-2ubuntu0.4_i386.deb
           sudo dpkg -i fake-home/libtinfo5.deb
-          curl --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org -o fake-home/install-ghcup.sh 
+          curl -o fake-home/inode64.so https://www.mjr19.org.uk/sw/inode64.so
+          echo 'dcf67bd1915283785a4d5d464e69cd54d5c80aeaee52080fb41e2b2b903de3f8 fake-home/inode64.so' | sha256sum -c --strict
+          curl -o fake-home/install-ghcup.sh --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org
           linux32 env \
             GHCUP_INSTALL_BASE_PREFIX=$PWD/fake-home \
             BOOTSTRAP_HASKELL_NONINTERACTIVE=1 \
@@ -56,5 +58,5 @@ jobs:
         shell: bash
         run: |
           source fake-home/.ghcup/env
-          linux32 cabal v2-build all --enable-tests
-          linux32 cabal v2-test
+          linux32 env LD_PRELOAD=$PWD/fake-home/inode64.so cabal v2-build all --enable-tests
+          linux32 env LD_PRELOAD=$PWD/fake-home/inode64.so cabal v2-test
