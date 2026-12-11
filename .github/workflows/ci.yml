@@ -51,7 +51,7 @@ jobs:
             CXX=$PWD/fake-home/g++32 \
             LD=$PWD/fake-home/ld32 \
             sh fake-home/install-ghcup.sh
-          ln -s $PWD/fake-home/ld32 $PWD/fake-home/.ghcup/bin/ld.gold
+          ln -s $PWD/fake-home/ld32 fake-home/.ghcup/bin/ld.gold
       - name: Build and Test (native)
         if: matrix.arch == 'x86_64'
         shell: bash
