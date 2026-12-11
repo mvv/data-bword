@@ -36,6 +36,10 @@ jobs:
           mkdir fake-home
           curl -o fake-home/libtinfo5.deb https://archive.ubuntu.com/ubuntu/pool/universe/n/ncurses/libtinfo5_6.3-2ubuntu0.4_i386.deb
           sudo dpkg -i fake-home/libtinfo5.deb
+          echo -ne '#!/bin/sh\nexec gcc -m32 "$@"' >fake-home/gcc32
+          echo -ne '#!/bin/sh\nexec g++ -m32 "$@"' >fake-home/g++32
+          echo -ne '#!/bin/sh\nexec ld -melf_i386 "$@"' >fake-home/ld32
+          chmod a+x fake-home/{gcc,g++,ld}32
           curl -o fake-home/install-ghcup.sh --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org
           linux32 env \
             GHCUP_INSTALL_BASE_PREFIX=$PWD/fake-home \
@@ -43,9 +47,9 @@ jobs:
             BOOTSTRAP_HASKELL_VERBOSE=1 \
             BOOTSTRAP_HASKELL_INSTALL_NO_STACK=1 \
             BOOTSTRAP_HASKELL_GHC_VERSION="${{ matrix.ghc }}" \
-            CC="gcc -m32" \
-            CXX="g++ -m32" \
-            LD="ld -melf_i386" \
+            CC=$PWD/fake-home/gcc32 \
+            CXX=$PWD/fake-home/g++32 \
+            LD=$PWD/fake-home/ld32 \
             sh fake-home/install-ghcup.sh
       - name: Build and Test (native)
         if: matrix.arch == 'x86_64'
@@ -58,5 +62,6 @@ jobs:
         shell: bash
         run: |
           source fake-home/.ghcup/env
+          linux32 cabal v2-update
           linux32 cabal v2-build all --enable-tests
           linux32 cabal v2-test
