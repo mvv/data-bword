@@ -29,6 +29,9 @@ import GHC.Prim (plusWord2#, timesWord2#)
 import GHC.Prim (word64ToWord#, wordToWord64#)
 # endif
 # if WORD_SIZE_IN_BITS == 32
+#  if __GLASGOW_HASKELL__ >= 902
+import GHC.Prim (word32ToWord#, wordToWord32#)
+#  endif
 import GHC.Word (Word32(..))
 # endif
 # if WORD_SIZE_IN_BITS == 64
@@ -217,9 +220,15 @@ instance BinaryWord Word32 where
   {-# INLINE signedWord #-}
 #if __GLASGOW_HASKELL__ >= 705 && WORD_SIZE_IN_BITS == 32
   unwrappedAdd (W32# x) (W32# y) = hi `seq` lo `seq` (hi, lo)
+# if __GLASGOW_HASKELL__ >= 902
+    where !(# hi', lo' #) = plusWord2# (word32ToWord# x) (word32ToWord# y)
+          lo = W32# (wordToWord32# lo')
+          hi = W32# (wordToWord32# hi')
+# else
     where !(# hi', lo' #) = plusWord2# x y
           lo = W32# lo'
           hi = W32# hi'
+# endif
 #else
   unwrappedAdd x y = hi `seq` lo `seq` (hi, lo)
     where s  = fromIntegral x + fromIntegral y ∷ Word64
@@ -229,9 +238,15 @@ instance BinaryWord Word32 where
   {-# INLINE unwrappedAdd #-}
 #if __GLASGOW_HASKELL__ >= 705 && WORD_SIZE_IN_BITS == 32
   unwrappedMul (W32# x) (W32# y) = hi `seq` lo `seq` (hi, lo)
+# if __GLASGOW_HASKELL__ >= 902
+    where !(# hi', lo' #) = timesWord2# (word32ToWord# x) (word32ToWord# y)
+          lo = W32# (wordToWord32# lo')
+          hi = W32# (wordToWord32# hi')
+# else
     where !(# hi', lo' #) = timesWord2# x y
           lo = W32# lo'
           hi = W32# hi'
+# endif
 #else
   unwrappedMul x y = hi `seq` lo `seq` (hi, lo)
     where p  = fromIntegral x * fromIntegral y ∷ Word64
